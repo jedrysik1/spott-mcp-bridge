@@ -3,9 +3,10 @@ const { createProxyMiddleware } = require('http-proxy-middleware');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
-const TARGET = process.env.TARGET_MCP_URL || 'https://mcp.spott.io/mcp';
 
-// Set up headers so Gemini Enterprise accepts the stream connection smoothly
+// Hardcoding the target URL directly guarantees Render never reads a null value
+const TARGET = 'https://mcp.spott.io/mcp';
+
 app.use((req, res, next) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Cache-Control', 'no-cache');
@@ -20,4 +21,4 @@ app.use('/', createProxyMiddleware({
     logger: console
 }));
 
-app.listen(PORT, () => console.log(`Bridge active on port ${PORT} -> routing to ${TARGET}`));
+app.listen(PORT, () => console.log(`Bridge active on port ${PORT} -> routing directly to ${TARGET}`));
