@@ -4,9 +4,6 @@ const { createProxyMiddleware } = require('http-proxy-middleware');
 const app = express();
 const PORT = process.env.PORT || 10000;
 
-// Hardcoding the target URL directly guarantees Render never reads a null value
-const TARGET = 'https://mcp.spott.io/mcp';
-
 app.use((req, res, next) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Cache-Control', 'no-cache');
@@ -14,11 +11,15 @@ app.use((req, res, next) => {
     next();
 });
 
+// This intercepts Gemini's request and forces it to map cleanly to Spott's endpoint
 app.use('/', createProxyMiddleware({
-    target: TARGET,
+    target: 'https://mcp.spott.io',
     changeOrigin: true,
     ws: true,
+    pathRewrite: {
+        '^/': '/mcp' // Rewrites the base path to target Spott's true endpoint
+    },
     logger: console
 }));
 
-app.listen(PORT, () => console.log(`Bridge active on port ${PORT} -> routing directly to ${TARGET}`));
+app.listen(PORT, () => console.log(`Bridge active on port ${PORT} -> Routing with strict path matching to Spott.`));
